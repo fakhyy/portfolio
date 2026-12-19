@@ -1,0 +1,33 @@
+---
+/**
+ * Render-blocking, inlined in <head> before any stylesheet so the correct theme
+ * is applied before first paint (no flash). Resolution order:
+ *   1. a choice saved by the theme toggle (localStorage "theme")
+ *   2. the operating system preference
+ */
+---
+
+<script is:inline>
+	(function () {
+		var root = document.documentElement;
+		var media = window.matchMedia('(prefers-color-scheme: dark)');
+		var stored = null;
+		try {
+			stored = localStorage.getItem('theme');
+		} catch (e) {}
+		var theme = stored === 'light' || stored === 'dark' ? stored : media.matches ? 'dark' : 'light';
+		root.dataset.theme = theme;
+
+		// Follow OS changes until the visitor makes an explicit choice.
+		media.addEventListener('change', function (event) {
+			var saved = null;
+			try {
+				saved = localStorage.getItem('theme');
+			} catch (e) {}
+			if (saved !== 'light' && saved !== 'dark') {
+				root.dataset.theme = event.matches ? 'dark' : 'light';
+				document.dispatchEvent(new CustomEvent('themechange'));
+			}
+		});
+	})();
+</script>

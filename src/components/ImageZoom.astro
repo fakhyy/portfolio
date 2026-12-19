@@ -1,0 +1,165 @@
+---
+/**
+ * Click-to-zoom for article images (`.prose img`) and any `img[data-zoomable]`.
+ * Images inside links are skipped (the link wins). Uses a native <dialog>, so
+ * focus is trapped while open, Esc closes it, and focus returns to the image.
+ */
+import Icon from './Icon.astro';
+---
+
+<dialog id="image-zoom" class="image-zoom" aria-label="Zoomed image">
+	<button type="button" class="image-zoom-close icon-button" aria-label="Close" data-zoom-close>
+		<Icon name="x" size={20} />
+	</button>
+	<figure class="image-zoom-figure" data-zoom-close>
+		<img alt="" class="image-zoom-img" />
+		<figcaption class="image-zoom-caption" hidden></figcaption>
+	</figure>
+</dialog>
+
+<script>
+	const dialog = document.getElementById('image-zoom') as HTMLDialogElement | null;
+	const zoomImg = dialog?.querySelector<HTMLImageElement>('.image-zoom-img');
+	const caption = dialog?.querySelector<HTMLElement>('.image-zoom-caption');
+
+	/** The sharpest candidate the browser knows about for this image. */
+	function bestSource(img: HTMLImageElement) {
+		const candidates = (img.srcset || '')
+			.split(',')
+			.map((part) => part.trim().split(/\s+/))
+			.filter(([url, size]) => url && size?.endsWith('w'))
+			.sort((a, b) => parseInt(b[1]) - parseInt(a[1]));
+		return candidates[0]?.[0] ?? (img.currentSrc || img.src);
+	}
+
+	function captionFor(img: HTMLImageElement) {
+		const figure = img.closest('figure');
+		const text = figure?.querySelector('figcaption')?.textContent?.trim();
+		return text || '';
+	}
+
+	function open(img: HTMLImageElement) {
+		if (!dialog || !zoomImg || !caption) return;
+		zoomImg.src = bestSource(img);
+		zoomImg.alt = img.alt;
+		const text = captionFor(img);
+		caption.textContent = text;
+		caption.hidden = !text;
+		dialog.showModal();
+	}
+
+	if (dialog) {
+		const images = document.querySelectorAll<HTMLImageElement>('.prose img, img[data-zoomable]');
+		for (const img of images) {
+			if (img.closest('a, button, .code-block')) continue;
+			img.dataset.zoom = '';
+			img.tabIndex = 0;
+			img.setAttribute('role', 'button');
+			img.setAttribute('aria-haspopup', 'dialog');
+			img.setAttribute('aria-label', `Enlarge image${img.alt ? `: ${img.alt}` : ''}`);
+			img.addEventListener('click', () => open(img));
+			img.addEventListener('keydown', (event) => {
+				if (event.key === 'Enter' || event.key === ' ') {
+					event.preventDefault();
+					open(img);
+				}
+			});
+		}
+
+		// Close on the button, the image, or the backdrop.
+		dialog.addEventListener('click', (event) => {
+			const target = event.target as Element;
+			if (target === dialog || target.closest('[data-zoom-close]')) dialog.close();
+		});
+		dialog.addEventListener('close', () => zoomImg?.removeAttribute('src'));
+	}
+</script>
+
+<style is:global>
+	img[data-zoom] {
+		cursor: zoom-in;
+	}
+
+	.image-zoom {
+		position: fixed;
+		inset: 0;
+		width: 100vw;
+		max-width: none;
+		height: 100dvh;
+		max-height: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: #ededef;
+		overflow: hidden;
+	}
+	.image-zoom[open] {
+		display: grid;
+		place-items: center;
+	}
+	.image-zoom::backdrop {
+		background: rgb(10 10 12 / 0.95);
+		backdrop-filter: blur(8px);
+	}
+
+	.image-zoom-figure {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.875rem;
+		max-width: min(100vw - 2rem, 90rem);
+		margin: 0;
+		cursor: zoom-out;
+	}
+	.image-zoom-img {
+		display: block;
+		max-width: 100%;
+		max-height: calc(100dvh - 8rem);
+		width: auto;
+		height: auto;
+		object-fit: contain;
+		border-radius: 4px;
+		box-shadow: 0 20px 60px rgb(0 0 0 / 0.5);
+	}
+	.image-zoom-caption {
+		max-width: 45rem;
+		padding-inline: 1rem;
+		font-size: 0.9375rem;
+		line-height: 1.5;
+		text-align: center;
+		color: #b3b3ba;
+	}
+
+	.image-zoom-close {
+		position: absolute;
+		top: 1rem;
+		right: 1rem;
+		z-index: 1;
+		color: #ededef;
+		background: rgb(255 255 255 / 0.08);
+	}
+	.image-zoom-close:hover {
+		color: #fff;
+		background: rgb(255 255 255 / 0.16);
+	}
+
+	/* Gentle entrance; disabled automatically under prefers-reduced-motion (global rule). */
+	.image-zoom[open] .image-zoom-figure {
+		animation: image-zoom-in 200ms ease-out;
+	}
+	.image-zoom[open]::backdrop {
+		animation: image-zoom-fade 200ms ease-out;
+	}
+	@keyframes image-zoom-in {
+		from {
+			opacity: 0;
+			transform: scale(0.96);
+		}
+	}
+	@keyframes image-zoom-fade {
+		from {
+			opacity: 0;
+		}
+	}
+</style>

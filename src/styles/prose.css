@@ -1,0 +1,459 @@
+/* ==========================================================================
+ * Prose: the single styling layer for rendered Markdown / MDX content.
+ *
+ * Apply `.prose` to the element that wraps <Content />. Selectors use
+ * :where() so specificity stays at one class, which lets Tailwind utilities
+ * override anything here when needed. All colors come from theme tokens.
+ * ======================================================================== */
+
+@layer components {
+	.prose {
+		--prose-flow: 1.25em;
+		color: var(--c-body);
+		line-height: 1.75;
+		overflow-wrap: break-word;
+	}
+
+	/* --- Vertical rhythm -------------------------------------------------- */
+	.prose > :where(*) {
+		margin-block: 0;
+	}
+	.prose > :where(* + *) {
+		margin-top: var(--prose-flow);
+	}
+	/* Nested flow containers */
+	.prose :where(blockquote, li, figure, aside, .note, td, th) > :where(*) {
+		margin-block: 0;
+	}
+	.prose :where(blockquote, li, aside, .note) > :where(* + *) {
+		margin-top: 0.75em;
+	}
+
+	/* --- Headings --------------------------------------------------------- */
+	.prose :where(h1, h2, h3, h4, h5, h6) {
+		font-family: var(--font-geist);
+		color: var(--c-foreground);
+		scroll-margin-top: 2rem;
+		text-wrap: balance;
+	}
+	.prose :where(h1) {
+		font-size: 1.875em;
+		font-weight: 700;
+		line-height: 1.2;
+		letter-spacing: -0.025em;
+	}
+	.prose :where(h2) {
+		font-size: 1.5em;
+		font-weight: 600;
+		line-height: 1.3;
+		letter-spacing: -0.02em;
+	}
+	.prose :where(h3) {
+		font-size: 1.25em;
+		font-weight: 600;
+		line-height: 1.4;
+		letter-spacing: -0.012em;
+	}
+	.prose :where(h4) {
+		font-size: 1.0625em;
+		font-weight: 600;
+		line-height: 1.5;
+		letter-spacing: -0.006em;
+	}
+	.prose :where(h5) {
+		font-size: 1em;
+		font-weight: 600;
+		line-height: 1.5;
+	}
+	.prose :where(h6) {
+		font-size: 0.8125em;
+		font-weight: 600;
+		line-height: 1.5;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--c-muted);
+	}
+	.prose > :where(h1) {
+		margin-top: 2.25em;
+	}
+	.prose > :where(h2) {
+		margin-top: 2em;
+	}
+	.prose > :where(h3) {
+		margin-top: 1.75em;
+	}
+	.prose > :where(h4, h5, h6) {
+		margin-top: 1.75em;
+	}
+	.prose > :where(h1, h2, h3, h4, h5, h6) + :where(*) {
+		margin-top: 0.625em;
+	}
+	.prose > :where(:first-child) {
+		margin-top: 0;
+	}
+	.prose :where(h1, h2, h3, h4, h5, h6) :where(code) {
+		font-size: 0.875em;
+	}
+
+	/* --- Inline text ------------------------------------------------------ */
+	.prose :where(a) {
+		color: var(--c-link);
+		text-decoration-line: underline;
+		text-decoration-color: color-mix(in srgb, var(--c-link) 35%, transparent);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+		transition:
+			color 150ms ease,
+			text-decoration-color 150ms ease;
+	}
+	.prose :where(a:hover) {
+		color: var(--c-link-hover);
+		text-decoration-color: currentColor;
+	}
+	.prose :where(strong, b) {
+		font-weight: 500;
+		color: var(--c-foreground);
+	}
+	.prose :where(em, i, cite) {
+		font-style: italic;
+	}
+	.prose :where(del, s) {
+		color: var(--c-muted);
+		text-decoration-thickness: 1px;
+	}
+	.prose :where(mark) {
+		background-color: var(--c-mark);
+		color: var(--c-mark-foreground);
+		padding: 0.08em 0.25em;
+		border-radius: 3px;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+	}
+	.prose :where(abbr[title]) {
+		text-decoration: underline dotted;
+		text-decoration-color: var(--c-faint);
+		text-underline-offset: 0.2em;
+		cursor: help;
+	}
+	.prose :where(kbd) {
+		font-family: var(--font-jetbrains-mono);
+		font-size: 0.8125em;
+		padding: 0.1em 0.4em;
+		border: 1px solid var(--c-border-strong);
+		border-bottom-width: 2px;
+		border-radius: 4px;
+		background-color: var(--c-code-inline);
+		color: var(--c-foreground);
+		white-space: nowrap;
+	}
+	.prose :where(sub, sup) {
+		font-size: 0.75em;
+		line-height: 0;
+		position: relative;
+		vertical-align: baseline;
+	}
+	.prose :where(sup) {
+		top: -0.5em;
+	}
+	.prose :where(sub) {
+		bottom: -0.25em;
+	}
+
+	/* Inline code (never block code: Shiki output lives inside <pre>) */
+	.prose :where(:not(pre) > code) {
+		font-family: var(--font-jetbrains-mono);
+		font-size: 0.85em;
+		font-variant-ligatures: none;
+		font-feature-settings: 'liga' 0, 'calt' 0;
+		padding: 0.15em 0.375em;
+		border-radius: 4px;
+		background-color: var(--c-code-inline);
+		color: var(--c-foreground);
+		overflow-wrap: anywhere;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+	}
+	.prose :where(a > code) {
+		color: inherit;
+	}
+
+	/* --- Blockquotes ------------------------------------------------------ */
+	.prose :where(blockquote) {
+		padding-left: 1.25em;
+		border-left: 2px solid var(--c-quote-border);
+		color: var(--c-quote);
+		font-style: italic;
+	}
+	.prose :where(blockquote) :where(em, i) {
+		font-style: normal;
+	}
+	.prose :where(blockquote) :where(strong, b) {
+		color: var(--c-foreground);
+	}
+	.prose :where(blockquote) :where(cite) {
+		font-style: normal;
+		font-size: 0.875em;
+		color: var(--c-muted);
+	}
+	.prose :where(blockquote blockquote) {
+		margin-top: 0.75em;
+	}
+
+	/* Notes / callouts: <aside> or <div class="note"> in Markdown or MDX */
+	.prose :where(aside, .note) {
+		padding: 1em 1.25em;
+		border-left: 2px solid var(--c-link);
+		border-radius: 0 4px 4px 0;
+		background-color: var(--c-note);
+		font-size: 0.9375em;
+	}
+
+	/* --- Lists ------------------------------------------------------------ */
+	.prose :where(ul, ol) {
+		padding-left: 1.5em;
+	}
+	.prose :where(ul) {
+		list-style-type: disc;
+	}
+	.prose :where(ul ul) {
+		list-style-type: circle;
+	}
+	.prose :where(ul ul ul) {
+		list-style-type: square;
+	}
+	.prose :where(ol) {
+		list-style-type: decimal;
+	}
+	.prose :where(ol ol) {
+		list-style-type: lower-alpha;
+	}
+	.prose :where(ol ol ol) {
+		list-style-type: lower-roman;
+	}
+	.prose :where(li) {
+		padding-left: 0.375em;
+	}
+	.prose :where(li + li) {
+		margin-top: 0.5em;
+	}
+	.prose :where(li > ul, li > ol) {
+		margin-top: 0.5em;
+	}
+	.prose :where(ul > li)::marker {
+		color: var(--c-faint);
+	}
+	.prose :where(ol > li)::marker {
+		color: var(--c-muted);
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* Task lists (GFM) */
+	.prose :where(ul.contains-task-list) {
+		list-style: none;
+		padding-left: 0;
+	}
+	.prose :where(.contains-task-list .contains-task-list) {
+		padding-left: 1.75em;
+	}
+	.prose :where(li.task-list-item) {
+		padding-left: 0;
+	}
+	.prose :where(li.task-list-item > input[type='checkbox']) {
+		appearance: none;
+		display: inline-grid;
+		place-content: center;
+		width: 1em;
+		height: 1em;
+		margin: 0 0.5em 0 0;
+		vertical-align: -0.125em;
+		border: 1.5px solid var(--c-border-strong);
+		border-radius: 4px;
+		background-color: var(--c-background);
+		opacity: 1;
+	}
+	.prose :where(li.task-list-item > input[type='checkbox'])::before {
+		content: '';
+		width: 0.625em;
+		height: 0.625em;
+		background-color: var(--c-background);
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+			center / contain no-repeat;
+		transform: scale(0);
+	}
+	.prose :where(li.task-list-item > input[type='checkbox']:checked) {
+		border-color: var(--c-link);
+		background-color: var(--c-link);
+	}
+	.prose :where(li.task-list-item > input[type='checkbox']:checked)::before {
+		transform: scale(1);
+	}
+	.prose :where(li.task-list-item:has(> input:checked)) {
+		color: var(--c-muted);
+	}
+
+	/* --- Separators ------------------------------------------------------- */
+	.prose :where(hr) {
+		height: auto;
+		border: 0;
+		text-align: center;
+		color: var(--c-faint);
+		line-height: 1;
+	}
+	.prose > :where(hr) {
+		margin-block: 2.75em;
+	}
+	.prose :where(hr)::before {
+		content: '\2022\2003\2022\2003\2022';
+		content: '\2022\2003\2022\2003\2022' / '';
+		font-size: 0.625em;
+		letter-spacing: 0.1em;
+	}
+
+	/* --- Media ------------------------------------------------------------ */
+	.prose :where(img, video, svg, picture) {
+		display: block;
+		max-width: 100%;
+		height: auto;
+	}
+	.prose :where(img, video) {
+		margin-inline: auto;
+		border-radius: 4px;
+	}
+	/* A hairline edge keeps light images and diagrams crisp on the dark theme. */
+	.prose :where(figure:not(.code-block) img, p > img) {
+		border: 1px solid var(--c-border);
+	}
+	.prose > :where(p:has(> img:only-child), figure:not(.code-block), video) {
+		margin-block: 2em;
+	}
+	.prose :where(figure:not(.code-block) > figcaption),
+	.prose :where(p > img + em, p > img + br + em) {
+		display: block;
+		margin-top: 0.75em;
+		font-size: 0.875em;
+		line-height: 1.5;
+		font-style: normal;
+		text-align: center;
+		color: var(--c-muted);
+	}
+	.prose :where(iframe) {
+		max-width: 100%;
+		border: 0;
+	}
+
+	/* --- Tables ----------------------------------------------------------- */
+	.prose :where(table) {
+		display: block;
+		max-width: 100%;
+		overflow-x: auto;
+		border-collapse: collapse;
+		font-size: 0.9375em;
+		line-height: 1.6;
+		font-variant-numeric: tabular-nums;
+	}
+	.prose :where(th, td) {
+		padding: 0.625em 1em;
+		border-bottom: 1px solid var(--c-border);
+		text-align: left;
+		vertical-align: top;
+	}
+	.prose :where(th:first-child, td:first-child) {
+		padding-left: 0;
+	}
+	.prose :where(th:last-child, td:last-child) {
+		padding-right: 0;
+	}
+	.prose :where(th) {
+		font-family: var(--font-geist);
+		font-weight: 600;
+		color: var(--c-foreground);
+		border-bottom-color: var(--c-border-strong);
+	}
+
+	/* --- Footnotes (GFM output: sup > a[data-footnote-ref], section.footnotes) */
+	.prose :where(a[data-footnote-ref]) {
+		padding-inline: 0.15em;
+		font-family: var(--font-geist);
+		font-weight: 600;
+		text-decoration: none;
+		border-radius: 2px;
+	}
+	.prose :where(a[data-footnote-ref]):hover {
+		text-decoration: underline;
+	}
+	.prose :where(a[data-footnote-ref]:target) {
+		background-color: var(--c-mark);
+		color: var(--c-mark-foreground);
+	}
+	.prose :where(a[data-footnote-ref]),
+	.prose :where(.footnotes li) {
+		scroll-margin-top: 2rem;
+	}
+
+	.prose :where(.footnotes) {
+		margin-top: 3.5em;
+		padding-top: 1.5em;
+		border-top: 1px solid var(--c-border);
+		font-size: 0.875em;
+		line-height: 1.65;
+		color: var(--c-muted);
+	}
+	.prose :where(.footnotes ol) {
+		margin: 0;
+		padding-left: 1.25em;
+	}
+	.prose :where(.footnotes li) {
+		padding-left: 0.375em;
+		border-radius: 4px;
+		transition: background-color 300ms ease;
+	}
+	.prose :where(.footnotes li + li) {
+		margin-top: 0.5em;
+	}
+	.prose :where(.footnotes li > p) {
+		margin: 0;
+	}
+	.prose :where(.footnotes li:target) {
+		background-color: var(--c-note);
+		color: var(--c-body);
+	}
+	.prose :where(.footnotes) :where(a) {
+		overflow-wrap: anywhere;
+	}
+	/* Back-reference: Markdown emits "↩", which iOS renders as an emoji.
+	 * Hide the raw glyph and draw a text-presentation one instead; the link
+	 * keeps its aria-label ("Back to reference n"). */
+	.prose :where(a[data-footnote-backref]) {
+		display: inline-block;
+		margin-left: 0.25em;
+		padding-inline: 0.2em;
+		font-size: 0;
+		line-height: 1;
+		text-decoration: none;
+		border-radius: 2px;
+	}
+	.prose :where(a[data-footnote-backref])::after {
+		content: '\21A9\FE0E';
+		font-family: var(--font-jetbrains-mono);
+		font-size: 1rem;
+	}
+}
+
+/* The footnote heading ships with the global `sr-only` class. Show it as a
+ * small label instead. Unlayered so it beats Tailwind's sr-only utility. */
+.prose .footnotes > h2#footnote-label {
+	position: static;
+	width: auto;
+	height: auto;
+	margin: 0 0 1em;
+	padding: 0;
+	overflow: visible;
+	clip: auto;
+	clip-path: none;
+	white-space: normal;
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--c-muted);
+}

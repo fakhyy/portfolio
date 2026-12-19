@@ -1,0 +1,113 @@
+---
+import { Image } from 'astro:assets';
+import profileImage from '../assets/profile.png';
+import { GITHUB_URL, NAV_LINKS, SITE_AUTHOR_HANDLE, SITE_TITLE } from '../consts';
+import HeaderLink from './HeaderLink.astro';
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+---
+
+<header class="mx-auto w-full max-w-content px-(--gutter)">
+	<div
+		class="grid h-16 grid-cols-[1fr_auto] items-center gap-4 border-b border-border sm:grid-cols-[1fr_auto_1fr]"
+	>
+		<a
+			href="/"
+			class="flex items-center gap-2.5 justify-self-start font-heading text-[1.0625rem] font-semibold tracking-tight text-foreground"
+			aria-label={`${SITE_TITLE} (${SITE_AUTHOR_HANDLE}), home`}
+		>
+			<Image
+				src={profileImage}
+				alt=""
+				width={32}
+				height={32}
+				densities={[1, 2]}
+				loading="eager"
+				class="size-8 rounded-full border border-border bg-white"
+			/>
+			<!-- <span>{SITE_TITLE}</span> -->
+		</a>
+
+		<nav aria-label="Main" class="hidden sm:block">
+			<ul class="flex items-center gap-6 font-heading text-[0.9375rem] font-medium">
+				{
+					NAV_LINKS.map((link) => (
+						<li>
+							<HeaderLink href={link.href}>{link.label}</HeaderLink>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+
+		<div class="flex items-center gap-0.5 justify-self-end">
+			<a href="/rss.xml" class="icon-button" aria-label="RSS feed" title="RSS feed">
+				<Icon name="rss" />
+			</a>
+			<a
+				href={GITHUB_URL}
+				class="icon-button"
+				target="_blank"
+				rel="me noopener noreferrer"
+				aria-label="GitHub profile (opens in a new tab)"
+				title="GitHub"
+			>
+				<Icon name="github" size={17} />
+			</a>
+			<ThemeToggle />
+			<button
+				type="button"
+				class="icon-button sm:hidden"
+				aria-label="Menu"
+				aria-expanded="false"
+				aria-controls="mobile-nav"
+				data-menu-toggle
+			>
+				<Icon name="menu" data-menu-icon="closed" />
+				<Icon name="x" class="hidden" data-menu-icon="open" />
+			</button>
+		</div>
+	</div>
+
+	<nav id="mobile-nav" aria-label="Main" class="sm:hidden" hidden>
+		<ul class="flex flex-col border-b border-border py-2 font-heading text-base font-medium">
+			{
+				NAV_LINKS.map((link) => (
+					<li>
+						<HeaderLink href={link.href} class="block py-2">
+							{link.label}
+						</HeaderLink>
+					</li>
+				))
+			}
+		</ul>
+	</nav>
+</header>
+
+<script>
+	const button = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+	const menu = document.getElementById('mobile-nav');
+
+	if (button && menu) {
+		const setOpen = (open: boolean) => {
+			menu.hidden = !open;
+			button.setAttribute('aria-expanded', String(open));
+			button.querySelector('[data-menu-icon="closed"]')?.classList.toggle('hidden', open);
+			button.querySelector('[data-menu-icon="open"]')?.classList.toggle('hidden', !open);
+		};
+
+		button.addEventListener('click', () => setOpen(menu.hidden));
+
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && !menu.hidden) {
+				setOpen(false);
+				button.focus();
+			}
+		});
+
+		// Close if the viewport grows past the mobile breakpoint.
+		window.matchMedia('(min-width: 40rem)').addEventListener('change', (event) => {
+			if (event.matches) setOpen(false);
+		});
+	}
+</script>

@@ -1,0 +1,56 @@
+---
+import Icon from '../components/Icon.astro';
+import PostList from '../components/PostList.astro';
+import { SITE_AUTHOR_HANDLE, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts } from '../lib/posts';
+import { websiteSchema } from '../lib/seo';
+
+const RECENT_COUNT = 5;
+
+const posts = (await getPosts()).slice(0, RECENT_COUNT);
+const site = Astro.site ?? new URL(Astro.url.origin);
+---
+
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} jsonLd={websiteSchema(site)}>
+	<section class="mb-16 sm:mb-20">
+		<p class="font-heading text-sm font-medium text-muted">
+			<span class="font-mono text-link">@{SITE_AUTHOR_HANDLE}</span>
+		</p>
+		<h1
+			class="my-3 font-heading text-[2rem] leading-[1.15] font-bold tracking-[-0.03em] text-foreground sm:text-[2.5rem]"
+		>
+			{SITE_TITLE}
+		</h1>
+		<p class="font-heading text-sm font-medium text-muted">
+			Software engineer · Student · Curious
+			mind
+		</p>
+		<div class="prose mt-5 text-lg">
+			<p class="text-muted">
+				I'm Fakhar Sultan, also known as {SITE_AUTHOR_HANDLE}: a software engineer exploring code,
+				systems, and the ideas behind them. I write here about the web, TypeScript and Rust, and the
+				layers underneath: operating systems, networking, databases, and compilers.
+			</p>
+			<p class="text-muted">
+				<a href="/about/">More about me</a>
+			</p>
+		</div>
+	</section>
+
+	<section aria-labelledby="recent-heading">
+		<div class="flex items-baseline justify-between border-b border-border pb-2">
+			<h2 id="recent-heading" class="font-heading text-sm font-semibold tracking-wide text-muted">
+				Recent writing
+			</h2>
+			<a
+				href="/blog/"
+				class="inline-flex items-center gap-1.5 font-heading text-sm font-medium text-muted transition-colors hover:text-foreground"
+			>
+				All posts
+				<Icon name="arrow-right" size={14} />
+			</a>
+		</div>
+		<PostList posts={posts} />
+	</section>
+</BaseLayout>

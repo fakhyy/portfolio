@@ -1,0 +1,186 @@
+@import 'tailwindcss';
+@import './prose.css';
+@import './code.css';
+
+/* Dark mode is driven by <html data-theme="dark">, set before first paint in ThemeScript. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ------------------------------------------------------------------------
+ * Design tokens
+ * Raw values live here, per theme. Everything else (Tailwind utilities,
+ * prose, code blocks) reads them through the @theme mapping below.
+ * --------------------------------------------------------------------- */
+:root {
+	--c-background: #fdfdfc;
+	--c-foreground: #18181b; /* headings, strong text */
+	--c-body: #2f2f35; /* running text */
+	--c-muted: #66666e; /* meta, captions */
+	--c-faint: #9a9aa2; /* decorative only: list markers, separators */
+	--c-border: #e8e7e4;
+	--c-border-strong: #d3d2ce;
+	--c-link: #2251c4;
+	--c-link-hover: #163a94;
+	--c-code: #f6f6f4; /* code block background */
+	--c-code-inline: #efefec; /* inline code, kbd */
+	--c-quote: #4a4a52;
+	--c-quote-border: #d3d2ce;
+	--c-note: #f4f6fc;
+	--c-mark: #fcefb0;
+	--c-mark-foreground: #1f1a05;
+	--c-selection: rgb(34 81 196 / 0.16);
+	--c-success: #15803d;
+	--c-focus: #2251c4;
+	color-scheme: light;
+}
+
+[data-theme='dark'] {
+	--c-background: #111113;
+	--c-foreground: #ededef;
+	--c-body: #cdcdd3;
+	--c-muted: #9a9aa3;
+	--c-faint: #6a6a72;
+	--c-border: #25252a;
+	--c-border-strong: #393940;
+	--c-link: #93b2ff;
+	--c-link-hover: #bccfff;
+	--c-code: #17171a;
+	--c-code-inline: #212126;
+	--c-quote: #b3b3ba;
+	--c-quote-border: #393940;
+	--c-note: #161a26;
+	--c-mark: rgb(250 204 21 / 0.2);
+	--c-mark-foreground: #fbf3d0;
+	--c-selection: rgb(147 178 255 / 0.25);
+	--c-success: #4ade80;
+	--c-focus: #93b2ff;
+	color-scheme: dark;
+}
+
+@theme inline {
+	--color-background: var(--c-background);
+	--color-foreground: var(--c-foreground);
+	--color-body: var(--c-body);
+	--color-muted: var(--c-muted);
+	--color-faint: var(--c-faint);
+	--color-border: var(--c-border);
+	--color-border-strong: var(--c-border-strong);
+	--color-link: var(--c-link);
+	--color-link-hover: var(--c-link-hover);
+	--color-code: var(--c-code);
+	--color-code-inline: var(--c-code-inline);
+	--color-mark: var(--c-mark);
+	--color-success: var(--c-success);
+	--color-focus: var(--c-focus);
+
+	/* Font CSS variables are provided by Astro's Fonts API (astro.config.mjs). */
+	--font-sans: var(--font-ubuntu);
+	--font-heading: var(--font-geist);
+	--font-mono: var(--font-jetbrains-mono);
+}
+
+@theme {
+	/* Page column: 752px incl. gutters, giving a ~704px reading width. */
+	--container-content: 47rem;
+}
+
+/* ------------------------------------------------------------------------
+ * Base
+ * --------------------------------------------------------------------- */
+@layer base {
+	html {
+		background-color: var(--c-background);
+		color: var(--c-body);
+		font-family: var(--font-ubuntu);
+		font-size: 100%;
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		text-rendering: optimizeLegibility;
+		scroll-padding-top: 2rem;
+	}
+
+	body {
+		min-height: 100dvh;
+		font-size: 1.0625rem; /* 17px */
+		line-height: 1.7;
+		overflow-wrap: break-word;
+	}
+
+	@media (width >= 48rem) {
+		body {
+			font-size: 1.125rem; /* 18px */
+		}
+	}
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-family: var(--font-geist);
+		color: var(--c-foreground);
+		text-wrap: balance;
+	}
+
+	::selection {
+		background-color: var(--c-selection);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--c-focus);
+		outline-offset: 3px;
+		border-radius: 2px;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		html {
+			scroll-behavior: smooth;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		::before,
+		::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
+	}
+}
+
+/* ------------------------------------------------------------------------
+ * Layout + shared UI
+ * --------------------------------------------------------------------- */
+:root {
+	--gutter: 1.25rem; /* horizontal page padding; code blocks bleed into it on mobile */
+}
+@media (width >= 40rem) {
+	:root {
+		--gutter: 1.5rem;
+	}
+}
+
+@layer components {
+	/* Square, label-less control used for header icons and the theme toggle. */
+	.icon-button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		border-radius: 6px;
+		color: var(--c-muted);
+		cursor: pointer;
+		transition:
+			color 150ms ease,
+			background-color 150ms ease;
+	}
+	.icon-button:hover {
+		color: var(--c-foreground);
+		background-color: var(--c-code-inline);
+	}
+}

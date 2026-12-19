@@ -1,0 +1,58 @@
+---
+import { Image } from 'astro:assets';
+import { type Post, postHref } from '../lib/posts';
+import FormattedDate from './FormattedDate.astro';
+import TagList from './TagList.astro';
+
+interface Props {
+	posts: Post[];
+	/** Show each post's description under its title. */
+	showDescription?: boolean;
+	/** Heading level for post titles, to fit the page outline. */
+	headingLevel?: 2 | 3;
+}
+
+const { posts, showDescription = true, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+---
+
+<ul class="divide-y divide-border">
+	{
+		posts.map((post, index) => (
+			<li class="group relative flex flex-col gap-4 py-6 sm:grid sm:grid-cols-[1fr_11rem] sm:items-start sm:gap-8">
+				<div class="min-w-0">
+					<p class="font-heading text-sm text-muted tabular-nums">
+						<FormattedDate date={post.data.pubDate} />
+					</p>
+					<Heading class="mt-1 font-heading text-lg leading-snug font-semibold tracking-[-0.01em] text-foreground sm:text-xl">
+						{/* Stretched link: the whole row is clickable; tag links sit above it. On phones the image stacks above the text. */}
+						<a
+							href={postHref(post)}
+							class="decoration-border-strong decoration-1 underline-offset-4 group-hover:underline after:absolute after:inset-0 after:content-['']"
+						>
+							{post.data.title}
+						</a>
+					</Heading>
+					{showDescription && post.data.description && (
+						<p class="mt-2 line-clamp-3 text-[0.9375rem] leading-relaxed text-muted">
+							{post.data.description}
+						</p>
+					)}
+					<TagList tags={post.data.tags} class="mt-3" />
+				</div>
+				{post.data.heroImage && (
+					<Image
+						src={post.data.heroImage}
+						alt=""
+						width={352}
+						height={176}
+						widths={[352, 704]}
+						sizes="(min-width: 40rem) 11rem, 100vw"
+						loading={index < 2 ? 'eager' : 'lazy'}
+						class="order-first aspect-[2/1] w-full rounded border border-border object-cover transition-opacity group-hover:opacity-90 sm:order-none sm:mt-1"
+					/>
+				)}
+			</li>
+		))
+	}
+</ul>

@@ -1,0 +1,52 @@
+{
+  "name": "portfolio",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Personal site and blog of Fakhar Sultan (fakhyy): writing on code, systems, and the ideas behind them. Built with Astro and Tailwind CSS, deployed on Cloudflare.",
+  "homepage": "https://fakhyy.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fakhyy/portfolio.git"
+  },
+  "author": {
+    "name": "Fakhar Sultan",
+    "url": "https://fakhyy.com"
+  },
+  "keywords": [
+    "astro",
+    "blog",
+    "portfolio",
+    "tailwindcss",
+    "cloudflare",
+    "typescript",
+    "shiki",
+    "markdown",
+    "personal-website",
+    "fakhyy"
+  ],
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "generate-types": "cf workers types",
+    "deploy": "cf deploy",
+    "deploy:dry-run": "cf deploy --dry-run"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^15.0.0",
+    "@astrojs/markdown-satteri": "^0.5.0",
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
+    "cf": "^1.2.0",
+    "sharp": "^0.35.0",
+    "tailwindcss": "^4.3.5"
+  }
+}

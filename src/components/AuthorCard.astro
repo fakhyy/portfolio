@@ -1,0 +1,52 @@
+---
+/**
+ * "Written by" box shown after each post. Gives readers (and search/answer
+ * engines) a clear, consistent statement of who wrote the article.
+ */
+import { Image } from 'astro:assets';
+import profileImage from '../assets/profile.png';
+import { GITHUB_URL, SITE_AUTHOR, SITE_AUTHOR_HANDLE } from '../consts';
+import Icon from './Icon.astro';
+---
+
+<aside
+	aria-labelledby="author-heading"
+	class="flex flex-col gap-4 rounded-lg border border-border bg-code p-5 sm:flex-row sm:items-start sm:gap-5"
+>
+	<Image
+		src={profileImage}
+		alt={`Illustrated portrait of ${SITE_AUTHOR}`}
+		width={64}
+		height={64}
+		densities={[1, 2]}
+		loading="lazy"
+		class="size-16 shrink-0 rounded-full border border-border bg-white"
+	/>
+	<div>
+		<p class="font-heading text-xs font-medium tracking-wide text-muted uppercase">Written by</p>
+		<h2 id="author-heading" class="mt-1 font-heading text-lg font-semibold text-foreground">
+			<a href="/about/" rel="author" class="hover:underline hover:decoration-1 hover:underline-offset-4">
+				{SITE_AUTHOR}
+			</a>{' '}
+			<span class="ml-0.5 font-mono text-sm font-normal text-muted">@{SITE_AUTHOR_HANDLE}</span>
+		</h2>
+		<p class="mt-2 text-[0.9375rem] leading-relaxed text-muted">
+			Software engineer exploring code, systems, and the ideas behind them. Works mostly with
+			TypeScript and Rust, and is equally curious about operating systems, networking, databases,
+			and compilers.
+		</p>
+		<p class="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-heading text-sm font-medium">
+			<a href="/about/" class="inline-flex items-center gap-1.5 text-link hover:text-link-hover">
+				More about me <Icon name="arrow-right" size={14} />
+			</a>
+			<a
+				href={GITHUB_URL}
+				target="_blank"
+				rel="me noopener noreferrer"
+				class="inline-flex items-center gap-1.5 text-muted hover:text-foreground"
+			>
+				<Icon name="github" size={14} /> GitHub<span class="sr-only"> (opens in a new tab)</span>
+			</a>
+		</p>
+	</div>
+</aside>

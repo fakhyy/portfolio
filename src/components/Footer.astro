@@ -1,0 +1,28 @@
+---
+import { SITE_AUTHOR, SITE_AUTHOR_EMAIL, SITE_AUTHOR_HANDLE, SOCIAL_LINKS } from '../consts';
+
+const year = new Date().getFullYear();
+const linkClass = 'transition-colors hover:text-foreground';
+---
+
+<footer class="mx-auto mt-24 w-full max-w-content px-(--gutter)">
+	<div
+		class="flex flex-col gap-4 border-t border-border py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between"
+	>
+		<p>&copy; {year} {SITE_AUTHOR} <span class="text-faint">· @{SITE_AUTHOR_HANDLE}</span></p>
+		<ul class="flex flex-wrap gap-x-5 gap-y-2">
+			{
+				SOCIAL_LINKS.map((link) => (
+					<li>
+						<a href={link.href} target="_blank" rel="me noopener noreferrer" class={linkClass}>
+							{link.label}
+							<span class="sr-only"> (opens in a new tab)</span>
+						</a>
+					</li>
+				))
+			}
+			<li><a href={`mailto:${SITE_AUTHOR_EMAIL}`} class={linkClass}>Email</a></li>
+			<li><a href="/rss.xml" class={linkClass}>RSS</a></li>
+		</ul>
+	</div>
+</footer>

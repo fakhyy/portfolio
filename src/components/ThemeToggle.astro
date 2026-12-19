@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button
+	type="button"
+	class="icon-button"
+	data-theme-toggle
+	aria-label="Switch to dark theme"
+	title="Toggle theme"
+>
+	<Icon name="moon" class="dark:hidden" />
+	<Icon name="sun" class="hidden dark:block" />
+</button>
+
+<script>
+	const root = document.documentElement;
+
+	function syncLabels() {
+		const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+		for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
+			button.setAttribute('aria-label', `Switch to ${next} theme`);
+		}
+	}
+
+	function setTheme(theme: 'light' | 'dark') {
+		root.dataset.theme = theme;
+		try {
+			localStorage.setItem('theme', theme);
+		} catch {
+			// Storage unavailable (private mode, blocked): the choice lasts for this page only.
+		}
+		syncLabels();
+	}
+
+	document.addEventListener('click', (event) => {
+		const target = event.target as Element | null;
+		if (!target?.closest('[data-theme-toggle]')) return;
+		setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+	});
+
+	document.addEventListener('themechange', syncLabels);
+	syncLabels();
+</script>

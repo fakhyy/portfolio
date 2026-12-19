@@ -1,0 +1,29 @@
+---
+import { tagHref } from '../lib/posts';
+
+interface Props {
+	tags: string[];
+	class?: string;
+}
+
+const { tags, class: className } = Astro.props;
+---
+
+{
+	tags.length > 0 && (
+		<ul class:list={['flex flex-wrap gap-x-3 gap-y-1 font-heading text-[0.8125rem]', className]}>
+			{tags.map((tag) => (
+				<li>
+					<a
+						href={tagHref(tag)}
+						class="relative z-10 text-muted transition-colors hover:text-link"
+						rel="tag"
+					>
+						<span aria-hidden="true" class="text-faint">#</span>
+						{tag}
+					</a>
+				</li>
+			))}
+		</ul>
+	)
+}

@@ -1,0 +1,103 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Icon from './Icon.astro';
+
+interface Props {
+	headings: MarkdownHeading[];
+	/** "inline": collapsible box above the article (below xl). "sidebar": sticky, xl and up. */
+	variant: 'inline' | 'sidebar';
+}
+
+const { headings, variant } = Astro.props;
+---
+
+{
+	variant === 'inline' ? (
+		<details class="toc group/toc mb-10 rounded-md border border-border xl:hidden">
+			<summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-heading text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+				<span class="flex items-center gap-2">
+					<Icon name="list" size={16} class="text-muted" />
+					On this page
+				</span>
+				<Icon
+					name="chevron-down"
+					size={16}
+					class="text-muted transition-transform group-open/toc:rotate-180"
+				/>
+			</summary>
+			<nav aria-label="Table of contents" class="border-t border-border px-4 py-3">
+				<ol class="space-y-2 text-[0.9375rem] leading-snug">
+					{headings.map((h) => (
+						<li class:list={[h.depth === 3 && 'pl-4']}>
+							<a href={`#${h.slug}`} class="toc-link text-muted transition-colors hover:text-foreground">
+								{h.text}
+							</a>
+						</li>
+					))}
+				</ol>
+			</nav>
+		</details>
+	) : (
+		<aside class="absolute top-0 bottom-0 left-full ml-10 hidden w-52 xl:block">
+			<nav aria-label="Table of contents" class="toc sticky top-10 max-h-[calc(100dvh-5rem)] overflow-y-auto">
+				<p class="mb-3 font-heading text-xs font-semibold tracking-[0.08em] text-muted uppercase">
+					On this page
+				</p>
+				<ol class="space-y-2 border-l border-border text-sm leading-snug">
+					{headings.map((h) => (
+						<li>
+							<a
+								href={`#${h.slug}`}
+								class:list={[
+									'toc-link -ml-px block border-l border-transparent text-muted transition-colors hover:text-foreground',
+									h.depth === 3 ? 'pl-7' : 'pl-4',
+								]}
+							>
+								{h.text}
+							</a>
+						</li>
+					))}
+				</ol>
+			</nav>
+		</aside>
+	)
+}
+
+<script>
+	// Highlight the section currently being read in every table of contents.
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc-link')];
+	const ids = [...new Set(links.map((a) => decodeURIComponent(a.hash.slice(1))))];
+	const headings = ids
+		.map((id) => document.getElementById(id))
+		.filter((el): el is HTMLElement => el !== null);
+
+	if (headings.length) {
+		let frame = 0;
+		const update = () => {
+			frame = 0;
+			const offset = window.innerHeight * 0.25;
+			let current = headings[0];
+			for (const heading of headings) {
+				if (heading.getBoundingClientRect().top - offset <= 0) current = heading;
+				else break;
+			}
+			for (const link of links) {
+				const active = decodeURIComponent(link.hash.slice(1)) === current.id;
+				link.toggleAttribute('data-active', active);
+				if (active) link.setAttribute('aria-current', 'location');
+				else link.removeAttribute('aria-current');
+			}
+		};
+		addEventListener('scroll', () => (frame ||= requestAnimationFrame(update)), { passive: true });
+		update();
+	}
+</script>
+
+<style>
+	.toc-link[data-active] {
+		color: var(--c-foreground);
+	}
+	aside .toc-link[data-active] {
+		border-left-color: var(--c-link);
+	}
+</style>

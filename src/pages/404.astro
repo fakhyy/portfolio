@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import profileImage from '../assets/profile.png';
+import Icon from '../components/Icon.astro';
+import PostList from '../components/PostList.astro';
+import { SITE_AUTHOR } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts } from '../lib/posts';
+
+const recent = (await getPosts()).slice(0, 3);
+---
+
+<BaseLayout
+	title="Page not found"
+	description={`The page you were looking for doesn't exist on ${SITE_AUTHOR}'s blog.`}
+	noindex
+>
+	<section class="flex flex-col items-center py-6 text-center sm:py-10">
+		<Image
+			src={profileImage}
+			alt=""
+			width={128}
+			height={128}
+			densities={[1, 2]}
+			loading="eager"
+			class="size-28 rounded-full border border-border bg-white sm:size-32"
+		/>
+		<p class="mt-8 font-mono text-sm font-medium text-link">Error 404</p>
+		<h1
+			class="mt-2 font-heading text-[2rem] leading-tight font-bold tracking-[-0.03em] text-foreground sm:text-[2.5rem]"
+		>
+			This page wandered off.
+		</h1>
+		<p class="mt-4 max-w-md text-lg leading-relaxed text-muted">
+			The link may be broken, or the page may have moved. Let's get you somewhere useful.
+		</p>
+		<div class="mt-8 flex flex-wrap justify-center gap-3">
+			<a
+				href="/"
+				class="inline-flex items-center gap-2 rounded-md bg-foreground px-4 py-2 font-heading text-sm font-medium text-background transition-opacity hover:opacity-85"
+			>
+				<Icon name="arrow-left" size={16} />
+				Back home
+			</a>
+			<a
+				href="/blog/"
+				class="inline-flex items-center gap-2 rounded-md border border-border-strong px-4 py-2 font-heading text-sm font-medium text-foreground transition-colors hover:border-foreground"
+			>
+				All posts
+			</a>
+			<a
+				href="/tags/"
+				class="inline-flex items-center gap-2 rounded-md border border-border-strong px-4 py-2 font-heading text-sm font-medium text-foreground transition-colors hover:border-foreground"
+			>
+				Browse topics
+			</a>
+		</div>
+	</section>
+
+	{
+		recent.length > 0 && (
+			<section aria-labelledby="recent-heading" class="mt-16">
+				<h2
+					id="recent-heading"
+					class="border-b border-border pb-2 font-heading text-sm font-semibold tracking-wide text-muted"
+				>
+					Latest writing
+				</h2>
+				<PostList posts={recent} />
+			</section>
+		)
+	}
+</BaseLayout>

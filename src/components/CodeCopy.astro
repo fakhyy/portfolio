@@ -1,0 +1,71 @@
+---
+/**
+ * Wires up the copy buttons emitted by src/lib/shiki-code-block.mjs.
+ * Uses one delegated listener, so it works for any number of code blocks.
+ */
+---
+
+<script>
+	const RESET_MS = 2000;
+	const timers = new WeakMap<HTMLButtonElement, number>();
+
+	/** Fallback for non-secure contexts where navigator.clipboard is unavailable. */
+	function legacyCopy(text: string) {
+		const textarea = document.createElement('textarea');
+		textarea.value = text;
+		textarea.setAttribute('readonly', '');
+		textarea.style.position = 'fixed';
+		textarea.style.opacity = '0';
+		document.body.append(textarea);
+		textarea.select();
+		const ok = document.execCommand('copy');
+		textarea.remove();
+		if (!ok) throw new Error('execCommand("copy") failed');
+	}
+
+	async function copyText(text: string) {
+		if (navigator.clipboard?.writeText) {
+			await navigator.clipboard.writeText(text);
+		} else {
+			legacyCopy(text);
+		}
+	}
+
+	function setState(button: HTMLButtonElement, state: 'idle' | 'copied' | 'error') {
+		const label = button.querySelector('.code-block-copy-label');
+		const text = { idle: 'Copy', copied: 'Copied!', error: 'Failed' }[state];
+		const aria = {
+			idle: 'Copy code to clipboard',
+			copied: 'Code copied to clipboard',
+			error: 'Copy failed. Select the code to copy it manually',
+		}[state];
+
+		if (state === 'idle') delete button.dataset.state;
+		else button.dataset.state = state;
+		if (label) label.textContent = text;
+		button.setAttribute('aria-label', aria);
+	}
+
+	document.addEventListener('click', async (event) => {
+		const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-copy-code]');
+		if (!button) return;
+
+		// Copy the source text, not the highlighted HTML.
+		const code = button.closest('.code-block')?.querySelector('pre code');
+		if (!code) return;
+
+		try {
+			await copyText(code.textContent ?? '');
+			setState(button, 'copied');
+		} catch (error) {
+			console.error('Could not copy code:', error);
+			setState(button, 'error');
+		}
+
+		window.clearTimeout(timers.get(button));
+		timers.set(
+			button,
+			window.setTimeout(() => setState(button, 'idle'), RESET_MS),
+		);
+	});
+</script>
