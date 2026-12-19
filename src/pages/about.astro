@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import profileImage from '../assets/profile.png';
-import Icon, { type IconName } from '../components/Icon.astro';
 import {
 	GITHUB_URL,
 	SITE_AUTHOR,
@@ -12,27 +11,28 @@ import {
 	SOCIAL_LINKS,
 } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { aboutFaq } from '../lib/faq';
 import { breadcrumbSchema, faqSchema, profilePageSchema } from '../lib/seo';
 
 // Source for everything on this page: https://fakhyy.com
 const projects: {
 	name: string;
 	href: string;
-	host: { label: string; icon: IconName };
+	host: string;
 	description: string;
 	stack: string[];
 }[] = [
 	{
 		name: 'Noesis',
 		href: 'https://github.com/fakhyy/noesis',
-		host: { label: 'GitHub', icon: 'github' },
+		host: 'GitHub',
 		description: 'A minimal, distraction-free space to capture, organize, and revisit your thoughts.',
 		stack: ['Next.js', 'TypeScript', 'Postgres', 'Tiptap'],
 	},
 	{
 		name: 'Kv CLI',
 		href: 'https://github.com/fakhyy/kv',
-		host: { label: 'GitHub', icon: 'github' },
+		host: 'GitHub',
 		description:
 			'A lightweight Rust CLI for secure local key-value storage using SQLite, with optional full-database encryption powered by SQLCipher.',
 		stack: ['Rust', 'SQLite', 'SQLCipher'],
@@ -40,7 +40,7 @@ const projects: {
 	{
 		name: 'StoryMe AI',
 		href: 'https://github.com/fakhyy/storyme-ai',
-		host: { label: 'GitHub', icon: 'github' },
+		host: 'GitHub',
 		description:
 			"An open-source AI storytelling project that turns children's images and ideas into personalized stories, poems, and educational content.",
 		stack: ['TypeScript', 'AI', 'Open Source'],
@@ -48,50 +48,21 @@ const projects: {
 	{
 		name: 'Retemp',
 		href: 'https://www.npmjs.com/package/@fakhyy/retemp',
-		host: { label: 'npm', icon: 'npm' },
+		host: 'npm',
 		description:
 			'A type-safe React Email and Resend utility for building reusable transactional emails with automatic TypeScript prop inference.',
 		stack: ['TypeScript', 'React Email', 'Resend'],
 	},
 ];
 
-const facts: { label: string; value: string; icon: IconName }[] = [
-	{ label: 'Role', value: 'Software engineer', icon: 'code' },
-	{ label: 'Works mostly in', value: 'TypeScript & Rust', icon: 'layers' },
-	{ label: 'Based', value: 'Pakistan', icon: 'map-pin' },
-];
-
 const toolbox = [
 	{ title: 'Languages', items: ['TypeScript', 'Rust', 'Python', 'SQL'] },
-	{ title: 'Curious about', items: ['Operating systems', 'Networking', 'Databases', 'Compilers'] },
-	{ title: 'Away from the keyboard', items: ['Mathematics', 'Physics', 'Philosophy'] },
+	{ title: 'Curious about', items: ['operating systems', 'networking', 'databases', 'compilers'] },
+	{ title: 'Away from the keyboard', items: ['mathematics', 'physics', 'philosophy'] },
 ];
 
 const description = `About ${SITE_AUTHOR} (${SITE_AUTHOR_HANDLE}): a software engineer working mostly with TypeScript and Rust, curious about the web and the systems underneath it. Projects, interests, and how to get in touch.`;
 const site = Astro.site ?? new URL(Astro.url.origin);
-
-// Short, factual answers (all from fakhyy.com). Shown on the page and as FAQPage data.
-const faq = [
-	{
-		question: 'Who is Fakhar Sultan?',
-		answer: `${SITE_AUTHOR_FULL_NAME}, known online as ${SITE_AUTHOR_HANDLE}, is a software engineer exploring code, systems, and the ideas behind them, working mostly with TypeScript and Rust.`,
-	},
-	{
-		question: 'Is fakhyy the same person as Fakhar Sultan?',
-		answer: `Yes. ${SITE_AUTHOR_HANDLE} is the handle ${SITE_AUTHOR} uses on GitHub, LinkedIn, daily.dev, and fakhyy.com.`,
-	},
-	{
-		question: 'What does Fakhar Sultan work on?',
-		answer:
-			'Web applications and the systems underneath them: operating systems, networking, databases, and compilers. Projects include Noesis, a minimal notes app; Kv CLI, an encrypted key-value store written in Rust; StoryMe AI, an open-source storytelling project; and Retemp, a type-safe React Email utility.',
-	},
-	{
-		question: 'How can I contact Fakhar Sultan?',
-		answer: `Email ${SITE_AUTHOR_EMAIL}, or find ${SITE_AUTHOR_HANDLE} on GitHub, LinkedIn, and daily.dev.`,
-	},
-];
-const chip =
-	'inline-flex items-center rounded-full border border-border px-2.5 py-0.5 font-heading text-[0.8125rem] text-muted';
 ---
 
 <BaseLayout
@@ -99,14 +70,13 @@ const chip =
 	description={description}
 	jsonLd={[
 		profilePageSchema(site),
-		faqSchema(faq),
+		faqSchema(aboutFaq),
 		breadcrumbSchema([
 			{ name: 'Home', url: site },
 			{ name: 'About', url: new URL('/about/', site) },
 		]),
 	]}
 >
-	<!-- Intro -->
 	<header class="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
 		<Image
 			src={profileImage}
@@ -116,45 +86,25 @@ const chip =
 			densities={[1, 2]}
 			loading="eager"
 			fetchpriority="high"
-			class="size-24 shrink-0 rounded-full border border-border bg-white ring-4 ring-code sm:size-28"
+			class="size-24 shrink-0 rounded-full border border-border bg-white sm:size-28"
 		/>
 		<div>
-			<p class="font-heading text-sm font-medium text-muted">Software engineer · Explorer · Curious mind</p>
 			<h1
-				class="mt-2 font-heading text-[2rem] leading-[1.15] font-bold tracking-[-0.03em] text-foreground sm:text-[2.5rem]"
+				class="font-heading text-[2rem] leading-[1.15] font-bold tracking-[-0.03em] text-foreground sm:text-[2.5rem]"
 			>
 				Hi, I'm Fakhar.
 			</h1>
 			<p class="mt-3 text-lg leading-relaxed text-muted">
 				I'm {SITE_AUTHOR_FULL_NAME}, known online as <span class="font-mono text-foreground"
 					>@{SITE_AUTHOR_HANDLE}</span
-				>. I'm a software engineer exploring code, systems, and the ideas behind them.
+				>. I'm a software engineer in Pakistan, exploring code, systems, and the ideas behind them.
 			</p>
 		</div>
 	</header>
 
-	<!-- Quick facts -->
-	<dl
-		class="mt-10 grid overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3"
-		style="gap: 1px"
-	>
-		{
-			facts.map((fact) => (
-				<div class="flex items-start gap-3 bg-background p-4">
-					<Icon name={fact.icon} size={18} class="mt-0.5 shrink-0 text-faint" />
-					<div>
-						<dt class="font-heading text-xs font-medium tracking-wide text-muted uppercase">{fact.label}</dt>
-						<dd class="mt-0.5 font-heading text-[0.9375rem] font-medium text-foreground">{fact.value}</dd>
-					</div>
-				</div>
-			))
-		}
-	</dl>
-
-	<!-- Story -->
 	<section aria-labelledby="story" class="mt-14">
 		<h2 id="story" class="section-title">The story so far</h2>
-		<div class="prose mt-5">
+		<div class="prose mt-4">
 			<p>
 				I started with software because I wanted to understand how things work. That curiosity
 				gradually turned into building web applications, experimenting with systems, and learning
@@ -170,87 +120,67 @@ const chip =
 				about consciousness and reality. I like learning things for the sake of understanding them,
 				not simply collecting another skill.
 			</p>
-		</div>
-		<figure class="mt-8 border-l-2 border-link py-1 pl-5">
-			<blockquote class="font-heading text-xl leading-snug font-medium tracking-[-0.01em] text-foreground sm:text-2xl">
-				“I don't wanna experience things through someone else's answers. I experience things for
-				myself.”
+			<blockquote>
+				<p>
+					“I don't wanna experience things through someone else's answers. I experience things for
+					myself.”
+				</p>
 			</blockquote>
-		</figure>
+		</div>
 	</section>
 
-	<!-- Toolbox -->
 	<section aria-labelledby="toolbox" class="mt-14">
-		<h2 id="toolbox" class="section-title">Toolbox &amp; interests</h2>
-		<div class="mt-5 grid gap-6 sm:grid-cols-3">
+		<h2 id="toolbox" class="section-title">Toolbox and interests</h2>
+		<dl class="mt-4 space-y-2">
 			{
 				toolbox.map((group) => (
-					<div>
-						<h3 class="font-heading text-sm font-semibold text-foreground">{group.title}</h3>
-						<ul class="mt-3 flex flex-wrap gap-2">
-							{group.items.map((item) => (
-								<li class={chip}>{item}</li>
-							))}
-						</ul>
+					<div class="sm:flex sm:gap-4">
+						<dt class="shrink-0 text-muted sm:w-52">{group.title}</dt>
+						<dd>{group.items.join(', ')}</dd>
 					</div>
 				))
 			}
-		</div>
+		</dl>
 	</section>
 
-	<!-- Projects -->
 	<section aria-labelledby="projects" class="mt-14">
-		<div class="flex items-baseline justify-between gap-4">
-			<h2 id="projects" class="section-title">Selected projects</h2>
-			<a
-				href={GITHUB_URL}
-				target="_blank"
-				rel="me noopener noreferrer"
-				class="inline-flex shrink-0 items-center gap-1.5 font-heading text-sm font-medium text-muted transition-colors hover:text-foreground"
-			>
-				More on GitHub
-				<Icon name="arrow-up-right" size={14} />
-				<span class="sr-only">(opens in a new tab)</span>
-			</a>
-		</div>
-
-		<ul class="mt-5 grid gap-4 sm:grid-cols-2">
+		<h2 id="projects" class="section-title">Projects</h2>
+		<ul class="mt-4 space-y-6">
 			{
 				projects.map((project) => (
-					<li class="group relative flex flex-col rounded-lg border border-border bg-background p-5 transition-colors hover:border-border-strong hover:bg-code focus-within:border-border-strong">
-						<div class="flex items-start justify-between gap-3">
-							<h3 class="font-heading text-base font-semibold text-foreground">
-								<a
-									href={project.href}
-									target="_blank"
-									rel="noopener noreferrer"
-									class="after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus"
-								>
-									{project.name}
-									<span class="sr-only">(opens in a new tab)</span>
-								</a>
-							</h3>
-							<p class="flex items-center gap-1.5 font-heading text-xs text-faint">
-								<Icon name={project.host.icon} size={13} />
-								{project.host.label}
-							</p>
-						</div>
-						<p class="mt-2 flex-1 text-[0.9375rem] leading-relaxed text-muted">{project.description}</p>
-						<ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Built with">
-							{project.stack.map((tech) => (
-								<li class="rounded bg-code-inline px-2 py-0.5 font-mono text-xs text-muted">{tech}</li>
-							))}
-						</ul>
+					<li>
+						<h3 class="font-heading text-base font-semibold">
+							<a
+								href={project.href}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="text-link underline decoration-1 underline-offset-4 hover:text-link-hover"
+							>
+								{project.name}
+								<span class="sr-only">(opens in a new tab)</span>
+							</a>
+							<span class="ml-1 text-sm font-normal text-muted">on {project.host}</span>
+						</h3>
+						<p class="mt-1 leading-relaxed">{project.description}</p>
+						<p class="mt-1 text-sm text-muted">Built with {project.stack.join(', ')}</p>
 					</li>
 				))
 			}
 		</ul>
+		<p class="mt-6 text-muted">
+			More on <a
+				href={GITHUB_URL}
+				target="_blank"
+				rel="me noopener noreferrer"
+				class="text-link underline decoration-1 underline-offset-4 hover:text-link-hover"
+				>GitHub<span class="sr-only"> (opens in a new tab)</span></a
+			>.
+		</p>
 	</section>
 
-	<!-- Writing -->
 	<section aria-labelledby="writing" class="mt-14">
 		<h2 id="writing" class="section-title">About this blog</h2>
-		<div class="prose mt-5">
+		<div class="prose mt-4">
 			<p>
 				This is where I write things down while working them out: notes on code, the systems
 				underneath it, and the ideas that make them interesting. Browse posts by <a href="/tags/"
@@ -262,73 +192,33 @@ const chip =
 		</div>
 	</section>
 
-	<!-- Quick answers (FAQ) -->
-	<section aria-labelledby="faq" class="mt-14">
-		<h2 id="faq" class="section-title">Quick answers</h2>
-		<div class="mt-5 divide-y divide-border border-y border-border">
-			{
-				faq.map((item, index) => (
-					<details class="group/faq py-1" open={index === 0}>
-						<summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-3 font-heading text-base font-semibold text-foreground [&::-webkit-details-marker]:hidden">
-							<h3>{item.question}</h3>
-							<Icon
-								name="chevron-down"
-								size={16}
-								class="shrink-0 text-muted transition-transform group-open/faq:rotate-180"
-							/>
-						</summary>
-						<p class="pb-4 text-[0.9375rem] leading-relaxed text-muted">{item.answer}</p>
-					</details>
-				))
-			}
+	<section aria-labelledby="contact" class="mt-14">
+		<h2 id="contact" class="section-title">Get in touch</h2>
+		<div class="prose mt-4">
+			<p>
+				Email me at <a href={`mailto:${SITE_AUTHOR_EMAIL}`}>{SITE_AUTHOR_EMAIL}</a>, or find me on{' '}
+				{
+					SOCIAL_LINKS.map((link, index) => (
+						<>
+							{index > 0 && (index === SOCIAL_LINKS.length - 1 ? ', and ' : ', ')}
+							<a href={link.href} target="_blank" rel="me noopener noreferrer">
+								{link.label}
+								<span class="sr-only"> (opens in a new tab)</span>
+							</a>
+						</>
+					))
+				}.
+			</p>
 		</div>
-	</section>
-
-	<!-- Contact -->
-	<section
-		aria-labelledby="contact"
-		class="mt-14 rounded-lg border border-border bg-code p-6 sm:p-8"
-	>
-		<h2 id="contact" class="font-heading text-xl font-semibold tracking-[-0.01em] text-foreground">
-			Get in touch
-		</h2>
-		<p class="mt-2 text-muted">
-			Have an idea, want to build something, or just want to talk about technology?
-		</p>
-		<div class="mt-6 flex flex-wrap gap-3">
-			<a
-				href={`mailto:${SITE_AUTHOR_EMAIL}`}
-				class="inline-flex items-center gap-2 rounded-md bg-foreground px-4 py-2 font-heading text-sm font-medium text-background transition-opacity hover:opacity-85"
-			>
-				<Icon name="mail" size={16} />
-				Say hello
-			</a>
-			{
-				SOCIAL_LINKS.map((link) => (
-					<a
-						href={link.href}
-						target="_blank"
-						rel="me noopener noreferrer"
-						class="inline-flex items-center gap-2 rounded-md border border-border-strong bg-background px-4 py-2 font-heading text-sm font-medium text-foreground transition-colors hover:border-foreground"
-					>
-						<Icon name={link.icon as IconName} size={15} />
-						{link.label}
-						<span class="sr-only">(opens in a new tab)</span>
-					</a>
-				))
-			}
-		</div>
-		<p class="mt-4 font-mono text-xs text-muted">{SITE_AUTHOR_EMAIL}</p>
 	</section>
 </BaseLayout>
 
 <style>
 	.section-title {
 		font-family: var(--font-geist);
-		font-size: 0.75rem;
+		font-size: 1.25rem;
 		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--c-muted);
+		letter-spacing: -0.01em;
+		color: var(--c-foreground);
 	}
 </style>

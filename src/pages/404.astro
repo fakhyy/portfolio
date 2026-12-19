@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import profileImage from '../assets/profile.png';
-import Icon from '../components/Icon.astro';
 import PostList from '../components/PostList.astro';
 import { SITE_AUTHOR } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -25,36 +24,14 @@ const recent = (await getPosts()).slice(0, 3);
 			loading="eager"
 			class="size-28 rounded-full border border-border bg-white sm:size-32"
 		/>
-		<p class="mt-8 font-mono text-sm font-medium text-link">Error 404</p>
 		<h1
-			class="mt-2 font-heading text-[2rem] leading-tight font-bold tracking-[-0.03em] text-foreground sm:text-[2.5rem]"
+			class="mt-8 font-heading text-[2rem] leading-tight font-bold tracking-[-0.03em] text-foreground sm:text-[2.5rem]"
 		>
-			This page wandered off.
+			Page not found
 		</h1>
 		<p class="mt-4 max-w-md text-lg leading-relaxed text-muted">
-			The link may be broken, or the page may have moved. Let's get you somewhere useful.
+			The link may be broken, or the page may have moved. Try the <a href="/" class="text-link underline decoration-1 underline-offset-4 hover:text-link-hover">home page</a>, <a href="/blog/" class="text-link underline decoration-1 underline-offset-4 hover:text-link-hover">all posts</a>, or <a href="/tags/" class="text-link underline decoration-1 underline-offset-4 hover:text-link-hover">topics</a>.
 		</p>
-		<div class="mt-8 flex flex-wrap justify-center gap-3">
-			<a
-				href="/"
-				class="inline-flex items-center gap-2 rounded-md bg-foreground px-4 py-2 font-heading text-sm font-medium text-background transition-opacity hover:opacity-85"
-			>
-				<Icon name="arrow-left" size={16} />
-				Back home
-			</a>
-			<a
-				href="/blog/"
-				class="inline-flex items-center gap-2 rounded-md border border-border-strong px-4 py-2 font-heading text-sm font-medium text-foreground transition-colors hover:border-foreground"
-			>
-				All posts
-			</a>
-			<a
-				href="/tags/"
-				class="inline-flex items-center gap-2 rounded-md border border-border-strong px-4 py-2 font-heading text-sm font-medium text-foreground transition-colors hover:border-foreground"
-			>
-				Browse topics
-			</a>
-		</div>
 	</section>
 
 	{
@@ -62,7 +39,7 @@ const recent = (await getPosts()).slice(0, 3);
 			<section aria-labelledby="recent-heading" class="mt-16">
 				<h2
 					id="recent-heading"
-					class="border-b border-border pb-2 font-heading text-sm font-semibold tracking-wide text-muted"
+					class="border-b border-border pb-3 font-heading text-xl font-semibold tracking-[-0.01em] text-foreground"
 				>
 					Latest writing
 				</h2>

@@ -2,14 +2,12 @@
 import type { MarkdownHeading } from 'astro';
 import { Image } from 'astro:assets';
 import FallbackImage from '../assets/og-default.png';
-import profileImage from '../assets/profile.png';
 import AuthorCard from '../components/AuthorCard.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import RelatedPosts from '../components/RelatedPosts.astro';
 import ShareLinks from '../components/ShareLinks.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import TagList from '../components/TagList.astro';
-import { SITE_AUTHOR, SITE_AUTHOR_HANDLE } from '../consts';
 import type { Post } from '../lib/posts';
 import { blogPostingSchema, breadcrumbSchema } from '../lib/seo';
 import BaseLayout from './BaseLayout.astro';
@@ -72,23 +70,6 @@ const showToc = tocHeadings.length >= 2;
 				{title}
 			</h1>
 			{description && <p class="mt-4 text-lg leading-relaxed text-muted">{description}</p>}
-			<div class="mt-6 flex items-center gap-3">
-				<Image
-					src={profileImage}
-					alt=""
-					width={40}
-					height={40}
-					densities={[1, 2]}
-					loading="eager"
-					class="size-10 rounded-full border border-border bg-white"
-				/>
-				<p class="font-heading text-sm leading-tight">
-					<a href="/about/" rel="author" class="font-semibold text-foreground hover:underline hover:underline-offset-4">
-						{SITE_AUTHOR}
-					</a>{' '}
-					<span class="block text-muted">@{SITE_AUTHOR_HANDLE} · Software engineer</span>
-				</p>
-			</div>
 			<TagList tags={tags} class="mt-5" />
 			{
 				updatedDate && (

@@ -13,6 +13,7 @@ import {
 	SITE_TITLE,
 	SOCIAL_LINKS,
 } from '../consts';
+import { aboutFaq } from '../lib/faq';
 import { getPosts, groupByTag, postHref, tagHref } from '../lib/posts';
 
 /** YYYY-MM-DD in the same (local) time zone the frontmatter date was parsed in. */
@@ -37,6 +38,10 @@ ${SITE_AUTHOR_FULL_NAME}, known online as "${SITE_AUTHOR_HANDLE}", is a software
 - Main site: ${SITE_AUTHOR_URL}
 - Email: ${SITE_AUTHOR_EMAIL}
 ${SOCIAL_LINKS.map((link) => `- ${link.label}: ${link.href}`).join('\n')}
+
+## Quick answers
+
+${aboutFaq.map((item) => `- **${item.question}** ${item.answer}`).join('\n')}
 
 ## Posts
 
