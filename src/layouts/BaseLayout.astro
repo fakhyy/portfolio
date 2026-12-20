@@ -16,6 +16,16 @@ const props = Astro.props;
 	<head>
 		<BaseHead {...props} />
 		<slot name="head" />
+		{
+			import.meta.env.PROD && (
+				<script
+					is:inline
+					defer
+					src="https://cloud.umami.is/script.js"
+					data-website-id="7603e2a9-b208-407f-8e92-b002e37c7803"
+				/>
+			)
+		}
 	</head>
 	<body class="flex flex-col bg-background text-body">
 		<a
