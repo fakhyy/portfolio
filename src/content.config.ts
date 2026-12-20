@@ -18,6 +18,8 @@ const blog = defineCollection({
 			heroAlt: z.string().optional(),
 			/** Lowercase topic tags, e.g. ['astro', 'css']. Used for tag pages and related posts. */
 			tags: z.array(z.string()).default([]),
+			/** Drafts show in `astro dev` but are left out of production builds. */
+			draft: z.boolean().default(false),
 		}),
 });
 

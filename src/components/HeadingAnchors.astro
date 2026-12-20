@@ -1,0 +1,98 @@
+---
+/**
+ * Adds a "#" permalink after section headings so readers can link straight
+ * to a section. Covers h2/h3 in post content (`.prose`) and any heading
+ * marked with `data-anchor` (e.g. the About page sections).
+ *
+ * Runs in the browser because heading ids are assigned after the Markdown
+ * plugins run. Clicking the "#" jumps to the section, updating the URL, and
+ * copies the section's link to the clipboard.
+ */
+---
+
+<script>
+	const SELECTOR = '.prose > :is(h2, h3)[id], :is(h2, h3)[id][data-anchor]';
+	const RESET_MS = 1500;
+
+	function addAnchors() {
+		for (const heading of document.querySelectorAll<HTMLHeadingElement>(SELECTOR)) {
+			if (heading.querySelector('.heading-anchor')) continue;
+
+			const anchor = document.createElement('a');
+			anchor.className = 'heading-anchor';
+			anchor.href = `#${heading.id}`;
+			anchor.textContent = '#';
+			anchor.setAttribute('aria-label', `Link to section: ${heading.textContent?.trim() ?? ''}`);
+			heading.append(anchor);
+		}
+	}
+
+	document.addEventListener('click', async (event) => {
+		const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>('a.heading-anchor');
+		if (!anchor || !navigator.clipboard?.writeText) return;
+		try {
+			await navigator.clipboard.writeText(anchor.href);
+			anchor.dataset.copied = '';
+			setTimeout(() => delete anchor.dataset.copied, RESET_MS);
+		} catch {
+			// Copying is a bonus; the link itself still updates the URL.
+		}
+	});
+
+	addAnchors();
+</script>
+
+<style is:global>
+	.heading-anchor {
+		position: relative;
+		margin-left: 0.35em;
+		padding-inline: 0.1em;
+		color: var(--c-faint);
+		font-weight: 500;
+		text-decoration: none;
+		border-radius: 2px;
+		transition:
+			color 150ms ease,
+			opacity 150ms ease;
+	}
+	.heading-anchor:hover,
+	.heading-anchor:focus-visible {
+		color: var(--c-link);
+	}
+
+	/* On devices with a mouse, show the "#" only when the heading is hovered. */
+	@media (hover: hover) {
+		.heading-anchor {
+			opacity: 0;
+		}
+		:is(h2, h3):hover > .heading-anchor,
+		.heading-anchor:focus-visible,
+		.heading-anchor[data-copied] {
+			opacity: 1;
+		}
+	}
+
+	/* Brief confirmation after the link is copied. */
+	.heading-anchor[data-copied]::after {
+		content: 'Copied';
+		position: absolute;
+		left: calc(100% + 0.5em);
+		top: 50%;
+		translate: 0 -50%;
+		padding: 0.15em 0.45em;
+		font-family: var(--font-geist);
+		font-size: 0.75rem;
+		font-weight: 500;
+		letter-spacing: 0;
+		white-space: nowrap;
+		color: var(--c-muted);
+		background: var(--c-code-inline);
+		border-radius: 3px;
+	}
+
+	/* Leave a little breathing room above the heading when jumping to it. */
+	.prose > :is(h2, h3)[id],
+	:is(h2, h3)[id][data-anchor] {
+		scroll-margin-top: 2rem;
+	}
+</style>

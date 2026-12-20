@@ -2,9 +2,9 @@ import { type CollectionEntry, getCollection } from 'astro:content';
 
 export type Post = CollectionEntry<'blog'>;
 
-/** All posts, newest first. */
+/** All published posts, newest first. Drafts are included only in dev. */
 export async function getPosts(): Promise<Post[]> {
-	return (await getCollection('blog')).sort(
+	return (await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
 		(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 	);
 }

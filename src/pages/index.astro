@@ -1,13 +1,7 @@
 ---
 import PostList from '../components/PostList.astro';
-import Icon, { type IconName } from '../components/Icon.astro';
-import {
-	SITE_AUTHOR_EMAIL,
-	SITE_AUTHOR_HANDLE,
-	SITE_DESCRIPTION,
-	SITE_TITLE,
-	SOCIAL_LINKS,
-} from '../consts';
+import Icon from '../components/Icon.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPosts } from '../lib/posts';
 import { websiteSchema } from '../lib/seo';
@@ -27,38 +21,11 @@ const site = Astro.site ?? new URL(Astro.url.origin);
 		</h1>
 		<div class="prose mt-5 text-lg">
 			<p class="text-muted">
-				I'm Fakhar Sultan, also known as {SITE_AUTHOR_HANDLE}: a software engineer exploring code,
+				A software engineer exploring code,
 				systems, and the ideas behind them. I write here about the web, TypeScript and Rust, and the
 				layers underneath: operating systems, networking, databases, and compilers.
 			</p>
 		</div>
-		<ul class="mt-6 flex flex-wrap gap-2 font-heading text-sm font-medium">
-			{
-				SOCIAL_LINKS.map((link) => (
-					<li>
-						<a
-							href={link.href}
-							target="_blank"
-							rel="me noopener noreferrer"
-							class="inline-flex items-center gap-2 rounded-md border border-border-strong px-3.5 py-1.5 text-foreground transition-colors hover:border-foreground"
-						>
-							<Icon name={link.icon as IconName} size={15} />
-							{link.label}
-							<span class="sr-only"> (opens in a new tab)</span>
-						</a>
-					</li>
-				))
-			}
-			<li>
-				<a
-					href={`mailto:${SITE_AUTHOR_EMAIL}`}
-					class="inline-flex items-center gap-2 rounded-md border border-border-strong px-3.5 py-1.5 text-foreground transition-colors hover:border-foreground"
-				>
-					<Icon name="mail" size={15} />
-					Email
-				</a>
-			</li>
-		</ul>
 		<p class="prose mt-6 text-lg">
 			<a href="/about/">More about me</a>
 		</p>

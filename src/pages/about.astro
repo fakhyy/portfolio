@@ -93,7 +93,7 @@ const site = Astro.site ?? new URL(Astro.url.origin);
 		]),
 	]}
 >
-	<header class="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
+	<header class="flex flex-col gap-6 sm:flex-row-reverse sm:items-center sm:gap-8">
 		<Image
 			src={profileImage}
 			alt={`Illustrated portrait of ${SITE_AUTHOR}: curly black hair, round glasses, black T-shirt`}
@@ -108,10 +108,10 @@ const site = Astro.site ?? new URL(Astro.url.origin);
 			<h1
 				class="font-heading text-[2rem] leading-[1.15] font-bold tracking-[-0.03em] text-foreground sm:text-[2.5rem]"
 			>
-				Hi, I'm Fakhar.
+				I'm {SITE_AUTHOR_FULL_NAME}.
 			</h1>
 			<p class="mt-3 text-lg leading-relaxed text-muted">
-				I'm {SITE_AUTHOR_FULL_NAME}, known online as <span class="font-mono text-foreground"
+				known online as <span class="font-mono text-foreground"
 					>@{SITE_AUTHOR_HANDLE}</span
 				>. I'm a software engineer in Pakistan, exploring code, systems, and the ideas behind them.
 			</p>
@@ -119,8 +119,8 @@ const site = Astro.site ?? new URL(Astro.url.origin);
 	</header>
 
 	<section aria-labelledby="story" class="mt-14">
-		<h2 id="story" class="section-title">The story so far</h2>
-		<div class="prose mt-4">
+		<h2 id="story" class="section-title" data-anchor>The story so far</h2>
+		<div class="prose mt-4 mb-10 p-4 dark:bg-faint/10 bg-faint/20 rounded">
 			<p>
 				I started with software because I wanted to understand how things work. That curiosity
 				gradually turned into building web applications, experimenting with systems, and learning
@@ -136,6 +136,8 @@ const site = Astro.site ?? new URL(Astro.url.origin);
 				about consciousness and reality. I like learning things for the sake of understanding them,
 				not simply collecting another skill.
 			</p>
+		</div>
+		<div class="prose">
 			<blockquote>
 				<p>
 					“I don't wanna experience things through someone else's answers. I experience things for
@@ -146,7 +148,7 @@ const site = Astro.site ?? new URL(Astro.url.origin);
 	</section>
 
 	<section aria-labelledby="toolbox" class="mt-14">
-		<h2 id="toolbox" class="section-title">Toolbox and interests</h2>
+		<h2 id="toolbox" class="section-title" data-anchor>Toolbox and interests</h2>
 		<dl class="mt-4 space-y-2">
 			{
 				toolbox.map((group) => (
@@ -160,33 +162,37 @@ const site = Astro.site ?? new URL(Astro.url.origin);
 	</section>
 
 	<section aria-labelledby="projects" class="mt-14">
-		<h2 id="projects" class="section-title">Projects</h2>
-		<ul class="-mx-4 mt-3 flex flex-col gap-1">
+		<h2 id="projects" class="section-title" data-anchor>Projects</h2>
+		<ul class="mt-4 divide-y divide-border border-y border-border">
 			{
 				projects.map((project) => (
-					<li class="group relative rounded-lg px-4 py-4 transition-colors hover:bg-code focus-within:bg-code">
-						<h3 class="font-heading text-base font-semibold text-foreground">
-							{/* Stretched link: the whole card is clickable; tech tags sit above it. */}
-							<a
-								href={project.href}
-								target="_blank"
-								rel="noopener noreferrer"
-								class="decoration-border-strong decoration-1 underline-offset-4 group-hover:underline after:absolute after:inset-0 after:rounded-lg after:content-['']"
-							>
-								{project.name}
-								<span class="sr-only">(opens in a new tab)</span>
-							</a>
-							<span class="ml-1 text-sm font-normal text-muted">on {project.host}</span>
-						</h3>
-						<p class="mt-1 leading-relaxed">{project.description}</p>
-						<ul class="mt-3 flex flex-wrap gap-2" aria-label={`${project.name} tech stack`}>
+					<li class="group relative py-5">
+						<div class="flex items-baseline justify-between gap-4">
+							<h3 class="font-heading text-lg font-semibold tracking-[-0.01em] text-foreground">
+								{/* Stretched link: the whole row is clickable; tech tags sit above it. */}
+								<a
+									href={project.href}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="decoration-border-strong decoration-1 underline-offset-4 group-hover:underline after:absolute after:inset-0 after:content-['']"
+								>
+									{project.name}
+									<span class="sr-only">(opens in a new tab)</span>
+								</a>
+							</h3>
+							<span class="shrink-0 font-mono text-xs text-muted transition-colors group-hover:text-link">
+								{project.host} <span aria-hidden="true">↗</span>
+							</span>
+						</div>
+						<p class="mt-1.5 leading-relaxed text-muted">{project.description}</p>
+						<ul class="mt-3 flex flex-wrap gap-1.5" aria-label={`${project.name} tech stack`}>
 							{project.stack.map((name) => (
 								<li>
 									<a
 										href={tech[name]}
 										target="_blank"
 										rel="noopener noreferrer"
-										class="relative z-10 inline-flex items-center rounded-full border border-border px-2.5 py-0.5 font-heading text-[0.8125rem] text-muted transition-colors hover:border-border-strong hover:text-link"
+										class="relative z-10 inline-flex items-center rounded-[3px] bg-code px-1.5 py-0.5 font-mono text-xs text-muted transition-colors hover:text-link"
 									>
 										{name}
 										<span class="sr-only"> (opens in a new tab)</span>
@@ -210,21 +216,19 @@ const site = Astro.site ?? new URL(Astro.url.origin);
 	</section>
 
 	<section aria-labelledby="writing" class="mt-14">
-		<h2 id="writing" class="section-title">About this blog</h2>
+		<h2 id="writing" class="section-title" data-anchor>About this blog</h2>
 		<div class="prose mt-4">
 			<p>
 				This is where I write things down while working them out: notes on code, the systems
 				underneath it, and the ideas that make them interesting. Browse posts by <a href="/tags/"
 					>topic</a
-				>, follow along with <a href="/rss.xml">RSS</a>, or visit my main site at <a
-					href={SITE_AUTHOR_URL}>fakhyy.com</a
-				>.
+				>, follow along with <a href="/rss.xml">RSS</a>.
 			</p>
 		</div>
 	</section>
 
 	<section aria-labelledby="contact" class="mt-14">
-		<h2 id="contact" class="section-title">Get in touch</h2>
+		<h2 id="contact" class="section-title" data-anchor>Get in touch</h2>
 		<div class="prose mt-4">
 			<p>
 				Email me at <a href={`mailto:${SITE_AUTHOR_EMAIL}`}>{SITE_AUTHOR_EMAIL}</a>, or find me on{' '}

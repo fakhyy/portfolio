@@ -3,6 +3,7 @@ import BaseHead, { type Props as HeadProps } from '../components/BaseHead.astro'
 import CodeCopy from '../components/CodeCopy.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import HeadingAnchors from '../components/HeadingAnchors.astro';
 import ImageZoom from '../components/ImageZoom.astro';
 import { SITE_LOCALE } from '../consts';
 
@@ -40,6 +41,7 @@ const props = Astro.props;
 		</main>
 		<Footer />
 		<CodeCopy />
+		<HeadingAnchors />
 		<ImageZoom />
 	</body>
 </html>

@@ -6,6 +6,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, fontProviders } from 'astro/config';
 import { figureCaptions } from './src/lib/satteri-figure.mjs';
+import { referencesLabel } from './src/lib/satteri-references-label.mjs';
 import { codeBlockChrome } from './src/lib/shiki-code-block.mjs';
 
 import cloudflare from '@astrojs/cloudflare';
@@ -20,8 +21,8 @@ export default defineConfig({
 	},
 
   markdown: {
-      // Astro 7's default Markdown processor, extended with image captions.
-      processor: satteri({ hastPlugins: [figureCaptions()] }),
+      // Astro 7's default Markdown processor, extended with image captions and a "References" footnote label.
+      processor: satteri({ hastPlugins: [figureCaptions(), referencesLabel()] }),
       shikiConfig: {
           // Dual themes: colors are emitted as CSS variables (--shiki-light / --shiki-dark)
           // and selected in src/styles/code.css based on the active site theme.
