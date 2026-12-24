@@ -1,4 +1,5 @@
 ---
+import Icon, { type IconName } from '../components/Icon.astro';
 import { Image } from 'astro:assets';
 import profileImage from '../assets/profile.png';
 import {
@@ -69,12 +70,36 @@ const projects: {
 			'A type-safe React Email and Resend utility for building reusable transactional emails with automatic TypeScript prop inference.',
 		stack: ['TypeScript', 'React Email', 'Resend'],
 	},
+	{
+		name: 'Plotkit',
+		href: 'https://github.com/fakhyy/plotkit',
+		host: 'GitHub',
+		description:
+			'A free, open-source chart maker that turns spreadsheet data into charts you can download or embed live on any website.',
+		stack: ['TypeScript', 'Postgres', 'Open Source'],
+	},
 ];
 
-const toolbox = [
-	{ title: 'Languages', items: ['TypeScript', 'Rust', 'Python', 'SQL'] },
-	{ title: 'Curious about', items: ['operating systems', 'networking', 'databases', 'compilers'] },
-	{ title: 'Away from the keyboard', items: ['mathematics', 'physics', 'philosophy'] },
+// Rust's official logo is black, which vanishes in dark mode, so it uses the familiar rust orange.
+// SQL has no brand colour; the teal is our own pick.
+const languages: { name: string; icon: IconName; color: string }[] = [
+	{ name: 'TypeScript', icon: 'typescript', color: '#3178c6' },
+	{ name: 'Rust', icon: 'rust', color: '#ce412b' },
+	{ name: 'Python', icon: 'python', color: '#3776ab' },
+	{ name: 'SQL', icon: 'sql', color: '#0d9488' },
+];
+
+const interests = [
+	{
+		id: 'curious-about',
+		title: 'Curious about',
+		items: ['Operating systems', 'Networking', 'Databases', 'Compilers'],
+	},
+	{
+		id: 'away-from-the-keyboard',
+		title: 'Away from the keyboard',
+		items: ['Poetry', 'Physics', 'Philosophy'],
+	},
 ];
 
 const description = `About ${SITE_AUTHOR} (${SITE_AUTHOR_HANDLE}): a software engineer working mostly with TypeScript and Rust, curious about the web and the systems underneath it. Projects, interests, and how to get in touch.`;
@@ -147,52 +172,69 @@ const site = Astro.site ?? new URL(Astro.url.origin);
 		</div>
 	</section>
 
-	<section aria-labelledby="toolbox" class="mt-14">
-		<h2 id="toolbox" class="section-title" data-anchor>Toolbox and interests</h2>
-		<dl class="mt-4 space-y-2">
+	<section aria-labelledby="languages" class="mt-14">
+		<h2 id="languages" class="section-title" data-anchor>Language I most mess up with</h2>
+		<ul class="mt-4 flex flex-wrap items-center gap-2">
 			{
-				toolbox.map((group) => (
-					<div class="sm:flex sm:gap-4">
-						<dt class="shrink-0 text-muted sm:w-52">{group.title}</dt>
-						<dd>{group.items.join(', ')}</dd>
-					</div>
+				languages.map(({ name, icon, color }) => (
+					<li class="flex items-center gap-2 rounded bg-faint/15 p-1 pr-4 dark:bg-faint/20">
+						<Icon name={icon} size={20} style={`color: ${color}`} />
+						<span class="text-sm font-medium">{name}</span>
+					</li>
 				))
 			}
-		</dl>
+		</ul>
 	</section>
+
+	{
+		interests.map(({ id, title, items }) => (
+			<section aria-labelledby={id} class="mt-14">
+				<h2 id={id} class="section-title" data-anchor>
+					{title}
+				</h2>
+				<ul class="mt-4 flex flex-wrap items-center gap-2">
+					{items.map((item) => (
+						<li class="rounded bg-faint/15 px-3 py-1 text-sm font-medium dark:bg-faint/20">{item}</li>
+					))}
+				</ul>
+			</section>
+		))
+	}
 
 	<section aria-labelledby="projects" class="mt-14">
 		<h2 id="projects" class="section-title" data-anchor>Projects</h2>
-		<ul class="mt-4 divide-y divide-border border-y border-border">
+		<ul class="mt-4 grid gap-4 sm:grid-cols-2">
 			{
 				projects.map((project) => (
-					<li class="group relative py-5">
-						<div class="flex items-baseline justify-between gap-4">
-							<h3 class="font-heading text-lg font-semibold tracking-[-0.01em] text-foreground">
-								{/* Stretched link: the whole row is clickable; tech tags sit above it. */}
+					<li class="group relative flex flex-col rounded border border-border p-5 sm:last:odd:col-span-2 transition-colors hover:border-border-strong hover:bg-faint/5">
+						<div class="flex items-center justify-between gap-4">
+							<h3 class="font-heading text-base font-semibold tracking-[-0.01em] text-foreground">
+								{/* Stretched link: the whole row is clickable; tech links sit above it. */}
 								<a
 									href={project.href}
 									target="_blank"
 									rel="noopener noreferrer"
-									class="decoration-border-strong decoration-1 underline-offset-4 group-hover:underline after:absolute after:inset-0 after:content-['']"
+									class="after:absolute after:inset-0 after:rounded after:content-['']"
 								>
 									{project.name}
-									<span class="sr-only">(opens in a new tab)</span>
+									<span class="sr-only">on {project.host} (opens in a new tab)</span>
 								</a>
 							</h3>
-							<span class="shrink-0 font-mono text-xs text-muted transition-colors group-hover:text-link">
-								{project.host} <span aria-hidden="true">↗</span>
-							</span>
+							<Icon
+								name="arrow-up-right"
+								size={16}
+								class="shrink-0 text-faint transition-colors group-hover:text-foreground"
+							/>
 						</div>
-						<p class="mt-1.5 leading-relaxed text-muted">{project.description}</p>
-						<ul class="mt-3 flex flex-wrap gap-1.5" aria-label={`${project.name} tech stack`}>
+						<p class="mt-2 text-base leading-relaxed text-muted">{project.description}</p>
+						<ul class="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-4 text-sm" aria-label={`${project.name} tech stack`}>
 							{project.stack.map((name) => (
 								<li>
 									<a
 										href={tech[name]}
 										target="_blank"
 										rel="noopener noreferrer"
-										class="relative z-10 inline-flex items-center rounded-[3px] bg-code px-1.5 py-0.5 font-mono text-xs text-muted transition-colors hover:text-link"
+										class="relative z-10 text-muted transition-colors hover:text-link"
 									>
 										{name}
 										<span class="sr-only"> (opens in a new tab)</span>
