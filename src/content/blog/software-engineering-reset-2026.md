@@ -2,8 +2,9 @@
 title: 'The 2026 software engineering reset: AI made code cheap and judgment expensive'
 description: 'Nearly every developer uses AI now, but review queues, code health and the junior job market tell a different story. What the 2025–2026 data shows, and what to learn next.'
 pubDate: 'Dec 21 2026 10:00'
+heroImage: '../../assets/covers/the-2026-software-engineering-reset.webp'
+heroAlt: 'A hand-drawn diagram titled "The 2026 Software Engineering Reset": a robot at a laptop labelled "AI makes code cheap" and a brain in sunglasses labelled "Judgment expensive" lead to a rise of higher-level engineering and a focus on thinking, not just coding.'
 tags: ['ai-agents', 'software-engineering', 'careers']
-draft: true
 ---
 
 Almost every developer uses AI now. Depending on the survey, somewhere between 83% and 90% of developers work with AI tools, and a median developer spends about two hours a day with them.[^so2026][^dora]
